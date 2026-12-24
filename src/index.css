@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+:root {
+  --color-success: #1B5E20;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #E2F7D9;
+  --color-on-success-container: #144818;
+  --color-warning: #92400E;
+  --color-on-warning: #FFFFFF;
+  --color-warning-container: #FEF3C7;
+  --color-on-warning-container: #78350F;
+  --color-sage-tint: #EBF3EC;
+  --color-on-sage-tint: #184232;
+
+  --color-primary: #002B1D;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #184232;
+  --color-on-primary-container: #FFFFFF;
+  --color-secondary: #306C02;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #ADF280;
+  --color-on-secondary-container: #153800;
+  --color-tertiary: #3F1A18;
+  --color-on-tertiary: #FFFFFF;
+  --color-tertiary-container: #592F2C;
+  --color-on-tertiary-container: #FFEDEB;
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FDE8E8;
+  --color-on-error-container: #93000A;
+
+  --color-background: #F6FAF6;
+  --color-on-background: #181D1A;
+  --color-surface: #F6FAF6;
+  --color-surface-dim: #D7DBD7;
+  --color-surface-bright: #FFFFFF;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #F1F5F1;
+  --color-surface-container: #EBEFEB;
+  --color-surface-container-high: #E5E9E5;
+  --color-surface-container-highest: #DFE3E0;
+  --color-on-surface: #181D1A;
+  --color-surface-variant: #DDE4DE;
+  --color-on-surface-variant: #414944;
+  --color-outline: #717974;
+  --color-outline-variant: #E2EAE2;
+  --color-inverse-surface: #2D312F;
+  --color-inverse-on-surface: #EEF2EE;
+  --color-inverse-primary: #A4D0BA;
+}
+
+.dark {
+  --color-primary: #A4D0BA;
+  --color-on-primary: #0B3728;
+  --color-primary-container: #184232;
+  --color-on-primary-container: #CDFBE4;
+  --color-secondary: #95D869;
+  --color-on-secondary: #153800;
+  --color-secondary-container: #2E6900;
+  --color-on-secondary-container: #CEFFAB;
+  --color-tertiary: #F6B7B2;
+  --color-on-tertiary: #4D2522;
+  --color-tertiary-container: #592F2C;
+  --color-on-tertiary-container: #FFDAD7;
+  --color-error: #FFB4AB;
+  --color-on-error: #690005;
+  --color-error-container: #93000A;
+  --color-on-error-container: #FFDAD6;
+
+  --color-background: #101412;
+  --color-on-background: #DFE3E0;
+  --color-surface: #101412;
+  --color-surface-dim: #101412;
+  --color-surface-bright: #353A38;
+  --color-surface-container-lowest: #0B0F0D;
+  --color-surface-container-low: #181D1A;
+  --color-surface-container: #1C211E;
+  --color-surface-container-high: #262B29;
+  --color-surface-container-highest: #313633;
+  --color-on-surface: #DFE3E0;
+  --color-surface-variant: #414944;
+  --color-on-surface-variant: #C1C8C2;
+  --color-outline: #8B938D;
+  --color-outline-variant: #414944;
+  --color-inverse-surface: #DFE3E0;
+  --color-inverse-on-surface: #2D312F;
+  --color-inverse-primary: #3D6655;
+  --color-sage-tint: #182921;
+  --color-on-sage-tint: #A4D0BA;
+  --color-success-container: #144818;
+  --color-on-success-container: #E2F7D9;
+  --color-warning-container: #522909;
+  --color-on-warning-container: #FEF3C7;
+}
+
+@theme inline {
+  --font-display: "Alata", "Instrument Sans", sans-serif;
+  --font-sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, monospace;
+
+  --color-success: var(--color-success);
+  --color-on-success: var(--color-on-success);
+  --color-success-container: var(--color-success-container);
+  --color-on-success-container: var(--color-on-success-container);
+  --color-warning: var(--color-warning);
+  --color-on-warning: var(--color-on-warning);
+  --color-warning-container: var(--color-warning-container);
+  --color-on-warning-container: var(--color-on-warning-container);
+  --color-sage-tint: var(--color-sage-tint);
+  --color-on-sage-tint: var(--color-on-sage-tint);
+
+  --color-primary: var(--color-primary);
+  --color-on-primary: var(--color-on-primary);
+  --color-primary-container: var(--color-primary-container);
+  --color-on-primary-container: var(--color-on-primary-container);
+  --color-secondary: var(--color-secondary);
+  --color-on-secondary: var(--color-on-secondary);
+  --color-secondary-container: var(--color-secondary-container);
+  --color-on-secondary-container: var(--color-on-secondary-container);
+  --color-tertiary: var(--color-tertiary);
+  --color-on-tertiary: var(--color-on-tertiary);
+  --color-tertiary-container: var(--color-tertiary-container);
+  --color-on-tertiary-container: var(--color-on-tertiary-container);
+  --color-error: var(--color-error);
+  --color-on-error: var(--color-on-error);
+  --color-error-container: var(--color-error-container);
+  --color-on-error-container: var(--color-on-error-container);
+
+  --color-background: var(--color-background);
+  --color-on-background: var(--color-on-background);
+  --color-surface: var(--color-surface);
+  --color-surface-dim: var(--color-surface-dim);
+  --color-surface-bright: var(--color-surface-bright);
+  --color-surface-container-lowest: var(--color-surface-container-lowest);
+  --color-surface-container-low: var(--color-surface-container-low);
+  --color-surface-container: var(--color-surface-container);
+  --color-surface-container-high: var(--color-surface-container-high);
+  --color-surface-container-highest: var(--color-surface-container-highest);
+  --color-on-surface: var(--color-on-surface);
+  --color-surface-variant: var(--color-surface-variant);
+  --color-on-surface-variant: var(--color-on-surface-variant);
+  --color-outline: var(--color-outline);
+  --color-outline-variant: var(--color-outline-variant);
+  --color-inverse-surface: var(--color-inverse-surface);
+  --color-inverse-on-surface: var(--color-inverse-on-surface);
+  --color-inverse-primary: var(--color-inverse-primary);
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.shadow-popover {
+  box-shadow: 0 8px 24px rgba(24, 66, 50, 0.08);
+}
+
+.transition-state {
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+.animate-surface-enter {
+  animation: surface-enter 240ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+@keyframes surface-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
