@@ -2,6 +2,14 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/api/:path*",
+      "destination": "https://finance-manager-be.bagaskaramadhan.workers.dev/api/:path*"
+    },
+    {
+      "source": "/health",
+      "destination": "https://finance-manager-be.bagaskaramadhan.workers.dev/health"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
