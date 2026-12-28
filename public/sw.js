@@ -36,8 +36,15 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Never cache API calls or cross-origin requests
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/api') || url.pathname === '/health') {
+  // Never cache API calls, cross-origin requests, or Vite dev/HMR modules
+  if (
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith('/api') ||
+    url.pathname === '/health' ||
+    url.pathname.startsWith('/@') ||
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/node_modules/')
+  ) {
     return;
   }
 
