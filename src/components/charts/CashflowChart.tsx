@@ -22,6 +22,7 @@ interface MonthBucket {
   label: string;
   income: number;
   expense: number;
+  isCurrent: boolean;
 }
 
 export function CashflowChart({ transactions }: { transactions: Transaction[] }) {
@@ -38,6 +39,7 @@ export function CashflowChart({ transactions }: { transactions: Transaction[] })
         label: MONTHS_SHORT[d.getMonth()],
         income: 0,
         expense: 0,
+        isCurrent: i === 0,
       });
     }
 
@@ -68,30 +70,14 @@ export function CashflowChart({ transactions }: { transactions: Transaction[] })
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-4 text-xs font-medium text-on-surface-variant">
-          <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-primary" />
-            Pemasukan
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-secondary-container" />
-            Pengeluaran
-          </span>
-        </div>
-        <span className="tabular-nums text-xs text-outline">
-          Skala maks: {formatCompactRupiah(maxVal)}
-        </span>
-      </div>
-
       {!hasData ? (
-        <div className="flex h-48 items-center justify-center rounded-xl border border-dashed border-outline-variant bg-surface-container-low/50 text-center">
+        <div className="flex h-44 items-center justify-center rounded-lg border border-dashed border-outline-variant bg-surface-container-low/50 text-center">
           <p className="max-w-xs text-xs text-on-surface-variant">
             Belum ada data arus kas 6 bulan terakhir. Catat pemasukan atau pengeluaran untuk melihat grafik.
           </p>
         </div>
       ) : (
-        <div className="grid h-52 grid-cols-6 items-end gap-3 pt-6">
+        <div className="grid h-44 grid-cols-6 items-end gap-4 border-b border-outline-variant pb-2 pt-4">
           {buckets.map((b) => {
             const incHeight = Math.max(b.income > 0 ? 8 : 0, Math.round((b.income / maxVal) * 100));
             const expHeight = Math.max(b.expense > 0 ? 8 : 0, Math.round((b.expense / maxVal) * 100));
@@ -100,39 +86,45 @@ export function CashflowChart({ transactions }: { transactions: Transaction[] })
             return (
               <div
                 key={b.key}
-                className="relative flex h-full flex-col items-center justify-end gap-2"
+                className="relative flex h-full flex-col items-center justify-end gap-1.5"
                 onMouseEnter={() => setHoveredKey(b.key)}
                 onMouseLeave={() => setHoveredKey(null)}
               >
                 {isHovered && (
-                  <div className="animate-surface-enter shadow-popover pointer-events-none absolute -top-2 z-20 w-40 -translate-y-full rounded-xl border border-outline-variant bg-surface-container-lowest p-2.5 text-[11px]">
+                  <div className="animate-surface-enter shadow-popover pointer-events-none absolute -top-2 z-20 w-44 -translate-y-full rounded-lg border border-outline-variant bg-surface-container-lowest p-2.5 text-[11px]">
                     <p className="mb-1 font-semibold text-on-surface">{b.label}</p>
                     <div className="flex items-center justify-between gap-2 text-on-surface-variant">
                       <span>Masuk</span>
-                      <span className="tabular-nums font-semibold text-success">
+                      <span className="tabular-nums font-semibold text-income">
                         {formatRupiah(b.income)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2 text-on-surface-variant">
                       <span>Keluar</span>
-                      <span className="tabular-nums font-semibold text-on-surface">
+                      <span className="tabular-nums font-semibold text-expense">
                         {formatRupiah(b.expense)}
                       </span>
                     </div>
                   </div>
                 )}
 
-                <div className="flex h-36 w-full items-end justify-center gap-1.5 rounded-xl px-1 transition-state hover:bg-surface-container-low/60">
+                <div className="flex h-32 w-full items-end justify-center gap-1.5 rounded-lg px-1 transition-state hover:bg-surface-container-low/60">
                   <div
-                    className="w-3.5 rounded-t-md bg-primary transition-all duration-300 sm:w-4"
+                    className="w-4 rounded-t-sm bg-secondary transition-all duration-300"
                     style={{ height: `${incHeight}%` }}
+                    title={`${b.label} Masuk: ${formatCompactRupiah(b.income)}`}
                   />
                   <div
-                    className="w-3.5 rounded-t-md bg-secondary-container transition-all duration-300 sm:w-4"
+                    className="w-4 rounded-t-sm bg-expense transition-all duration-300"
                     style={{ height: `${expHeight}%` }}
+                    title={`${b.label} Keluar: ${formatCompactRupiah(b.expense)}`}
                   />
                 </div>
-                <span className="text-xs font-medium text-on-surface-variant">
+                <span
+                  className={`font-mono-code text-xs ${
+                    b.isCurrent ? 'font-semibold text-primary' : 'text-on-surface-variant'
+                  }`}
+                >
                   {b.label}
                 </span>
               </div>
@@ -140,6 +132,22 @@ export function CashflowChart({ transactions }: { transactions: Transaction[] })
           })}
         </div>
       )}
+
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
+        <div className="flex items-center gap-6">
+          <div className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-secondary" aria-hidden="true" />
+            <span className="text-xs text-on-surface-variant">Pemasukan</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-expense" aria-hidden="true" />
+            <span className="text-xs text-on-surface-variant">Pengeluaran</span>
+          </div>
+        </div>
+        <span className="font-mono-code tabular-nums text-xs text-outline">
+          Skala maks: {formatCompactRupiah(maxVal)}
+        </span>
+      </div>
     </div>
   );
 }

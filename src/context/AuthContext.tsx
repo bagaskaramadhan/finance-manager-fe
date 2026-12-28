@@ -22,7 +22,10 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(() => Boolean(getStoredToken()));
+  const [isLoading, setIsLoading] = useState<boolean>(() => {
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    return Boolean(hashParams.get('accessToken') || getStoredToken());
+  });
 
   useEffect(() => {
     const unsubscribe = onUnauthorized(() => {
@@ -32,6 +35,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const hash = window.location.hash;
+    if (hash) {
+      const hashParams = new URLSearchParams(hash.replace(/^#/, ''));
+      const oauthToken = hashParams.get('accessToken');
+      if (oauthToken) {
+        setStoredToken(oauthToken);
+        window.history.replaceState(
+          null,
+          '',
+          window.location.pathname + window.location.search,
+        );
+      }
+    }
+
     const token = getStoredToken();
     if (!token) {
       setIsLoading(false);
