@@ -13,7 +13,7 @@ import type {
   User,
 } from '../types/api';
 
-const TOKEN_KEY = 'kasteduh_access_token';
+const TOKEN_KEY = 'privault_money_access_token';
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 
 export class ApiClientError extends Error {
@@ -85,7 +85,7 @@ async function request<T>(
     throw new ApiClientError(
       response.status,
       err?.code ?? 'REQUEST_FAILED',
-      err?.message ?? 'Gagal terhubung ke server KasTeduh',
+      err?.message ?? 'Gagal terhubung ke server Privault Money',
       err?.details,
     );
   }

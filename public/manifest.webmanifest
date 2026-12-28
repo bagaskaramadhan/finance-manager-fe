@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "KasTeduh — Manajemen Keuangan Pribadi",
-  "short_name": "KasTeduh",
+  "name": "Privault Money — Manajemen Keuangan Pribadi",
+  "short_name": "Privault Money",
   "description": "Kelola arus kas, rekening, dan target tabungan pribadi dengan tenang.",
   "start_url": "/",
   "scope": "/",

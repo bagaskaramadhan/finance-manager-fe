@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kasteduh-shell-v1';
+const CACHE_NAME = 'privault-money-shell-v1';
 const SHELL_ASSETS = [
   '/',
   '/index.html',

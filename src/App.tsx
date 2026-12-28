@@ -20,7 +20,7 @@ function AppRoutes() {
             <span className="font-display text-2xl">K</span>
           </div>
           <p className="text-xs font-medium text-on-surface-variant">
-            Memuat ruang kerja KasTeduh...
+            Memuat ruang kerja Privault Money...
           </p>
         </div>
       </div>

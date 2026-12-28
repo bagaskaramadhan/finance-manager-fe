@@ -74,7 +74,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   };
 
-  const initials = (user?.name ?? 'KT')
+  const initials = (user?.name ?? 'PM')
     .split(' ')
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? '')
@@ -101,15 +101,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             {/* Row 1: Utility Bar */}
             <div className="py-3 sm:py-3.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
               <NavLink to="/" className="flex items-center gap-2.5 shrink-0">
-                <div
-                  className="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center font-display text-lg font-bold leading-none"
-                  aria-hidden="true"
-                >
-                  K
-                </div>
+                <img
+                  src="/logo.jpg"
+                  alt="Privault Money"
+                  className="w-9 h-9 rounded-lg object-cover shrink-0"
+                />
                 <div>
                   <span className="font-display text-base sm:text-lg font-semibold text-on-surface block leading-tight">
-                    KasTeduh
+                    Privault Money
                   </span>
                   <span className="text-[11px] sm:text-xs text-on-surface-variant block">
                     Keuangan Pribadi
@@ -139,8 +138,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <button
                     type="button"
                     onClick={() => void promptInstall()}
-                    title="Install aplikasi KasTeduh"
-                    aria-label="Install aplikasi KasTeduh"
+                    title="Install aplikasi Privault Money"
+                    aria-label="Install aplikasi Privault Money"
                     className="transition-state inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg border border-primary/40 bg-primary-container/20 text-primary text-xs font-semibold hover:bg-primary-container/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
