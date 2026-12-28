@@ -1,20 +1,27 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Calendar, CheckCircle2, Edit3, PiggyBank, Plus, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Edit3, PiggyBank, Plus, Trash2 } from 'lucide-react';
 import { ApiClientError, api } from '../lib/api';
 import { GOAL_STATUS_LABELS, formatDateId, formatRupiah } from '../lib/format';
 import { useToast } from '../context/ToastContext';
+import { useAppShell } from '../components/layout/AppShell';
 import type { Account, Goal, GoalStatus } from '../types/api';
-import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
 import { Modal } from '../components/ui/Modal';
+
+const STATUS_BADGE_CLASS: Record<GoalStatus, string> = {
+  IN_PROGRESS: 'bg-secondary-container text-on-secondary-container',
+  COMPLETED: 'bg-success-container text-on-success-container',
+  CANCELLED: 'bg-surface-container text-on-surface-variant',
+};
 
 export function GoalsPage() {
   const { showToast } = useToast();
+  const { search } = useAppShell();
 
   const [goals, setGoals] = useState<Goal[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [loading, setLoading] = useState(true);
+  const [quickDepositingId, setQuickDepositingId] = useState<string | null>(null);
 
   // Create/Edit Goal Modal
   const [goalModalOpen, setGoalModalOpen] = useState(false);
@@ -51,7 +58,24 @@ export function GoalsPage() {
     fetchData();
   }, [fetchData]);
 
-  const activeAccounts = accounts.filter((a) => a.isActive);
+  const activeAccounts = useMemo(
+    () => accounts.filter((a) => a.isActive),
+    [accounts],
+  );
+
+  const filteredGoals = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return goals;
+    return goals.filter((g) => g.name.toLowerCase().includes(q));
+  }, [goals, search]);
+
+  const summaryStats = useMemo(() => {
+    const totalSaved = goals.reduce((acc, g) => acc + g.currentAmount, 0);
+    const totalTarget = goals.reduce((acc, g) => acc + g.targetAmount, 0);
+    const inProgressCount = goals.filter((g) => g.status === 'IN_PROGRESS').length;
+    const avgProgress = totalTarget > 0 ? Math.round((totalSaved / totalTarget) * 100) : 0;
+    return { totalSaved, totalTarget, inProgressCount, avgProgress };
+  }, [goals]);
 
   const openCreate = () => {
     setEditingGoal(null);
@@ -77,10 +101,37 @@ export function GoalsPage() {
 
   const openContribute = (g: Goal) => {
     setContributeGoal(g);
-    setSourceAccountId(activeAccounts[0]?.id ?? '');
+    setSourceAccountId(g.linkedAccountId || activeAccounts[0]?.id || '');
     setContribAmount('');
     setContribNote('');
     setContribError(null);
+  };
+
+  const handleQuickDeposit = async (g: Goal, amount: number) => {
+    const defaultSource = g.linkedAccountId || activeAccounts[0]?.id;
+    if (!defaultSource) {
+      showToast('Tambahkan rekening aktif terlebih dahulu untuk menyetor dana.', 'error');
+      return;
+    }
+
+    setQuickDepositingId(g.id);
+    try {
+      await api.goals.contribute(g.id, {
+        sourceAccountId: defaultSource,
+        amount,
+        note: `Setoran cepat ${formatRupiah(amount)}`,
+      });
+      showToast(`Setoran ${formatRupiah(amount)} ke "${g.name}" berhasil`, 'success');
+      fetchData();
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        showToast(err.message, 'error');
+      } else {
+        showToast('Gagal melakukan setoran cepat', 'error');
+      }
+    } finally {
+      setQuickDepositingId(null);
+    }
   };
 
   const handleSaveGoal = async (e: FormEvent) => {
@@ -160,14 +211,14 @@ export function GoalsPage() {
       if (err instanceof ApiClientError) {
         setContribError(err.message);
       } else {
-        setContribError('Gagal melakukan setoran ke target.');
+        setContribError('Gagal memproses setoran tabungan.');
       }
     } finally {
       setContribSubmitting(false);
     }
   };
 
-  const handleDeleteGoal = async (g: Goal) => {
+  const handleDelete = async (g: Goal) => {
     if (!window.confirm(`Hapus target tabungan "${g.name}"?`)) return;
     try {
       await api.goals.remove(g.id);
@@ -182,145 +233,222 @@ export function GoalsPage() {
     }
   };
 
-  return (
-    <div className="animate-surface-enter space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl text-on-surface sm:text-[28px]">
-            Target Tabungan
-          </h1>
-          <p className="mt-0.5 text-sm text-on-surface-variant">
-            Wujudkan rencana finansial Anda secara bertahap dan terukur.
-          </p>
+  if (loading) {
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="lg:col-span-4 space-y-6">
+          <div className="h-56 animate-pulse rounded-2xl bg-surface-container" />
+          <div className="h-32 animate-pulse rounded-xl bg-surface-container" />
         </div>
-
-        <Button onClick={openCreate}>
-          <Plus className="h-4 w-4" />
-          <span>Tambah Target</span>
-        </Button>
-      </div>
-
-      {loading ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {[1, 2].map((i) => (
-            <div key={i} className="h-52 animate-pulse rounded-2xl bg-surface-container" />
+        <div className="lg:col-span-8 space-y-4">
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="h-48 animate-pulse rounded-xl bg-surface-container" />
           ))}
         </div>
-      ) : goals.length === 0 ? (
-        <Card padding="lg" className="border-dashed text-center">
-          <PiggyBank className="mx-auto mb-3 h-8 w-8 text-outline" />
-          <p className="text-sm font-medium text-on-surface">Belum ada target tabungan</p>
-          <p className="mt-1 text-xs text-on-surface-variant">
-            Buat target dana darurat, liburan, atau pembelian aset impian Anda.
-          </p>
-          <Button className="mt-4" onClick={openCreate}>
-            <Plus className="h-4 w-4" />
-            <span>Tambah Target</span>
-          </Button>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {goals.map((g) => {
-            const badgeVariant =
-              g.status === 'COMPLETED'
-                ? 'success'
-                : g.status === 'CANCELLED'
-                  ? 'neutral'
-                  : 'mint';
+      </div>
+    );
+  }
 
-            return (
-              <Card key={g.id} padding="lg" className="flex flex-col justify-between">
-                <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="font-display text-xl text-on-surface">{g.name}</h3>
-                      {g.deadline && (
-                        <p className="mt-1 flex items-center gap-1.5 text-xs text-on-surface-variant">
-                          <Calendar className="h-3.5 w-3.5" />
-                          <span>Tenggat: {formatDateId(g.deadline)}</span>
+  return (
+    <>
+      <div className="animate-surface-enter grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Left Sticky Goals Summary Rail */}
+        <aside className="lg:col-span-4 lg:sticky lg:top-32 flex flex-col gap-6">
+          <section className="rounded-2xl bg-primary-container text-on-primary-container p-6 border border-primary">
+            <span className="text-xs font-semibold uppercase tracking-wider text-on-primary-container/90 block mb-1">
+              Total Dana Terkumpul
+            </span>
+            <p className="font-display text-[32px] sm:text-[38px] leading-tight font-bold tabular-nums text-on-primary-container mb-1">
+              {formatRupiah(summaryStats.totalSaved)}
+            </p>
+            <p className="text-xs text-on-primary-container/80 mb-6">
+              Dari total target {formatRupiah(summaryStats.totalTarget)}
+            </p>
+
+            <div className="border-t border-outline/60 pt-4 flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-on-primary-container/80">Target Berjalan</span>
+                <span className="text-[15px] font-semibold tabular-nums text-on-primary-container">
+                  {summaryStats.inProgressCount} Target
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-on-primary-container/80">Rata-rata Progres</span>
+                <span className="text-[15px] font-semibold tabular-nums text-on-primary-container">
+                  {summaryStats.avgProgress}%
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <section className="rounded-xl bg-surface-container-lowest border border-outline-variant p-6 flex flex-col gap-3">
+            <h2 className="text-lg font-semibold text-on-surface">Setoran Cepat</h2>
+            <p className="text-xs text-on-surface-variant leading-relaxed">
+              Gunakan tombol +500rb atau +1jt pada setiap target untuk mencatat setoran tabungan secara instan.
+            </p>
+            <button
+              type="button"
+              onClick={openCreate}
+              className="transition-state mt-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:opacity-90"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>Buat Target Baru</span>
+            </button>
+          </section>
+        </aside>
+
+        {/* Right Savings Goals Column */}
+        <div className="lg:col-span-8 flex flex-col gap-6">
+          <div className="border-b border-outline-variant pb-4">
+            <h1 className="font-display text-[28px] leading-[34px] font-bold tracking-tight text-on-surface">
+              Target Tabungan
+            </h1>
+            <p className="text-sm text-on-surface-variant mt-1">
+              Wujudkan rencana finansial Anda secara bertahap dan terukur.
+            </p>
+          </div>
+
+          {filteredGoals.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-outline-variant bg-surface-container-lowest p-10 text-center">
+              <p className="text-sm text-on-surface-variant mb-4">
+                {search.trim()
+                  ? 'Tidak ada target tabungan yang cocok dengan pencarian.'
+                  : 'Belum ada target tabungan. Mulai buat target pertama Anda.'}
+              </p>
+              {!search.trim() && (
+                <Button onClick={openCreate}>
+                  <Plus className="h-4 w-4" />
+                  <span>Buat Target Pertama</span>
+                </Button>
+              )}
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4">
+              {filteredGoals.map((goal) => {
+                const pct = Math.min(100, Math.round(goal.progressPercent));
+                const isDepositing = quickDepositingId === goal.id;
+                const isActiveGoal = goal.status === 'IN_PROGRESS';
+
+                return (
+                  <article
+                    key={goal.id}
+                    className="rounded-xl bg-surface-container-lowest border border-outline-variant p-6 flex flex-col gap-4"
+                  >
+                    <header className="flex items-start justify-between gap-4">
+                      <div>
+                        <h2 className="text-lg font-semibold text-on-surface">{goal.name}</h2>
+                        <p className="font-mono-code text-xs text-on-surface-variant">
+                          Tenggat: {goal.deadline ? formatDateId(goal.deadline) : 'Fleksibel'}
                         </p>
+                      </div>
+                      <span
+                        className={`px-2.5 py-1 rounded text-xs font-semibold ${
+                          STATUS_BADGE_CLASS[goal.status]
+                        }`}
+                      >
+                        {GOAL_STATUS_LABELS[goal.status]}
+                      </span>
+                    </header>
+
+                    <div>
+                      <div className="flex items-baseline justify-between mb-1.5">
+                        <p className="font-display text-xl font-semibold tabular-nums text-on-surface">
+                          {formatRupiah(goal.currentAmount)}
+                        </p>
+                        <span className="font-mono-code text-xs tabular-nums text-secondary">
+                          {pct}%
+                        </span>
+                      </div>
+                      <div className="w-full h-2.5 rounded bg-surface-container overflow-hidden mb-1.5">
+                        <div
+                          className="h-full bg-secondary transition-all duration-300"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs tabular-nums text-on-surface-variant">
+                          Target: {formatRupiah(goal.targetAmount)}
+                        </span>
+                        <span className="text-xs tabular-nums text-on-surface-variant">
+                          Kurang: {formatRupiah(Math.max(0, goal.remainingAmount))}
+                        </span>
+                      </div>
+                    </div>
+
+                    <footer className="pt-3 border-t border-outline-variant flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        {isActiveGoal && (
+                          <>
+                            <button
+                              type="button"
+                              disabled={isDepositing}
+                              onClick={() => handleQuickDeposit(goal, 500_000)}
+                              className="transition-state px-2.5 py-1 rounded border border-outline-variant bg-surface-container-low font-mono-code text-xs text-on-surface hover:border-primary disabled:opacity-50"
+                            >
+                              +500rb
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isDepositing}
+                              onClick={() => handleQuickDeposit(goal, 1_000_000)}
+                              className="transition-state px-2.5 py-1 rounded bg-primary text-on-primary font-mono-code text-xs hover:opacity-90 disabled:opacity-50"
+                            >
+                              +1jt
+                            </button>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => openEdit(goal)}
+                          title="Edit target"
+                          aria-label={`Edit ${goal.name}`}
+                          className="transition-state rounded p-1.5 text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
+                        >
+                          <Edit3 className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(goal)}
+                          title="Hapus target"
+                          aria-label={`Hapus ${goal.name}`}
+                          className="transition-state rounded p-1.5 text-on-surface-variant hover:bg-error-container hover:text-on-error-container"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      {isActiveGoal && (
+                        <button
+                          type="button"
+                          onClick={() => openContribute(goal)}
+                          className="transition-state inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant text-on-surface text-xs font-semibold hover:bg-surface-container-low"
+                        >
+                          <PiggyBank className="h-4 w-4" aria-hidden="true" />
+                          <span>Setor Dana</span>
+                        </button>
                       )}
-                    </div>
-                    <Badge variant={badgeVariant} dot>
-                      {GOAL_STATUS_LABELS[g.status]}
-                    </Badge>
-                  </div>
-
-                  <div className="mt-5">
-                    <div className="mb-2 flex items-baseline justify-between">
-                      <span className="font-display tabular-nums text-2xl text-on-surface">
-                        {formatRupiah(g.currentAmount)}
-                      </span>
-                      <span className="tabular-nums text-xs font-semibold text-primary">
-                        {g.progressPercent}%
-                      </span>
-                    </div>
-
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-container-high">
-                      <div
-                        className="h-full rounded-full bg-primary transition-all duration-300"
-                        style={{ width: `${g.progressPercent}%` }}
-                      />
-                    </div>
-
-                    <div className="mt-2 flex items-center justify-between text-xs text-on-surface-variant">
-                      <span className="tabular-nums">
-                        Target: {formatRupiah(g.targetAmount)}
-                      </span>
-                      <span className="tabular-nums">
-                        Kurang: {formatRupiah(g.remainingAmount)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-5 flex items-center justify-between border-t border-outline-variant pt-4">
-                  {g.status === 'IN_PROGRESS' ? (
-                    <Button size="sm" onClick={() => openContribute(g)}>
-                      <PiggyBank className="h-3.5 w-3.5" />
-                      <span>Setor Dana</span>
-                    </Button>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success">
-                      <CheckCircle2 className="h-4 w-4" />
-                      {g.status === 'COMPLETED' ? 'Target telah tercapai' : 'Target dibatalkan'}
-                    </span>
-                  )}
-
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => openEdit(g)}
-                      aria-label={`Ubah target ${g.name}`}
-                    >
-                      <Edit3 className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleDeleteGoal(g)}
-                      aria-label={`Hapus target ${g.name}`}
-                      className="hover:bg-error-container hover:text-on-error-container"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            );
-          })}
+                    </footer>
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </div>
-      )}
+      </div>
 
-      {/* Create/Edit Goal Modal */}
+      {/* Create / Edit Goal Modal */}
       <Modal
         open={goalModalOpen}
         onClose={() => setGoalModalOpen(false)}
-        title={editingGoal ? 'Ubah Target Tabungan' : 'Tambah Target Tabungan'}
-        subtitle="Tetapkan nominal tujuan dan tenggat waktu yang nyaman untuk Anda."
+        title={editingGoal ? 'Edit Target Tabungan' : 'Buat Target Tabungan'}
       >
         <form onSubmit={handleSaveGoal} className="space-y-4">
+          {error && (
+            <div className="rounded-xl border border-error/30 bg-error-container px-4 py-2.5 text-xs font-medium text-on-error-container">
+              {error}
+            </div>
+          )}
+
           <div>
             <label className="mb-1.5 block text-xs font-medium text-on-surface-variant">
               Nama Target
@@ -328,18 +456,16 @@ export function GoalsPage() {
             <input
               type="text"
               required
-              minLength={2}
-              maxLength={120}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Misal: Dana Darurat 6 Bulan"
-              className="h-10 w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3.5 text-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
+              placeholder="Contoh: Dana Darurat 6 Bulan"
+              className="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-4 text-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
             />
           </div>
 
           <div>
             <label className="mb-1.5 block text-xs font-medium text-on-surface-variant">
-              Nominal Target (Rp)
+              Target Nominal (Rp)
             </label>
             <input
               type="text"
@@ -347,73 +473,65 @@ export function GoalsPage() {
               required
               value={targetAmount}
               onChange={(e) => {
-                const digits = e.target.value.replace(/\D/g, '');
-                setTargetAmount(digits ? Number(digits).toLocaleString('id-ID') : '');
+                const raw = e.target.value.replace(/\D/g, '');
+                setTargetAmount(raw ? Number(raw).toLocaleString('id-ID') : '');
               }}
-              placeholder="Contoh: 25.000.000"
-              className="tabular-nums h-10 w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3.5 text-sm font-semibold text-on-surface placeholder:font-normal placeholder:text-outline focus:border-primary focus:outline-none"
+              placeholder="50.000.000"
+              className="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-4 text-sm font-semibold tabular-nums text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
             />
           </div>
 
           {!editingGoal && (
             <div>
               <label className="mb-1.5 block text-xs font-medium text-on-surface-variant">
-                Rekening Penampung (Opsional)
+                Rekening Tertaut (opsional)
               </label>
               <select
                 value={linkedAccountId}
                 onChange={(e) => setLinkedAccountId(e.target.value)}
-                className="h-10 w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3 text-sm text-on-surface focus:border-primary focus:outline-none"
+                className="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-4 text-sm text-on-surface focus:border-primary focus:outline-none"
               >
-                <option value="">Tidak ditautkan ke rekening tertentu</option>
+                <option value="">Tidak ada</option>
                 {activeAccounts.map((acc) => (
                   <option key={acc.id} value={acc.id}>
-                    {acc.name} ({formatRupiah(acc.balance, acc.currency)})
+                    {acc.name}
                   </option>
                 ))}
               </select>
             </div>
           )}
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-on-surface-variant">
-                Tenggat Waktu (Opsional)
-              </label>
-              <input
-                type="date"
-                value={deadline}
-                onChange={(e) => setDeadline(e.target.value)}
-                className="h-10 w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3 text-sm text-on-surface focus:border-primary focus:outline-none"
-              />
-            </div>
-
-            {editingGoal && (
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-on-surface-variant">
-                  Status
-                </label>
-                <select
-                  value={status}
-                  onChange={(e) => setStatus(e.target.value as GoalStatus)}
-                  className="h-10 w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3 text-sm text-on-surface focus:border-primary focus:outline-none"
-                >
-                  <option value="IN_PROGRESS">Berjalan</option>
-                  <option value="COMPLETED">Tercapai</option>
-                  <option value="CANCELLED">Dibatalkan</option>
-                </select>
-              </div>
-            )}
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-on-surface-variant">
+              Tenggat Waktu (opsional)
+            </label>
+            <input
+              type="date"
+              value={deadline}
+              onChange={(e) => setDeadline(e.target.value)}
+              className="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-4 text-sm text-on-surface focus:border-primary focus:outline-none"
+            />
           </div>
 
-          {error && (
-            <div className="rounded-xl bg-error-container px-3.5 py-2.5 text-xs font-medium text-on-error-container">
-              {error}
+          {editingGoal && (
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-on-surface-variant">
+                Status
+              </label>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as GoalStatus)}
+                className="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-4 text-sm text-on-surface focus:border-primary focus:outline-none"
+              >
+                <option value="IN_PROGRESS">Berjalan</option>
+                <option value="COMPLETED">Tercapai</option>
+                <option value="CANCELLED">Dibatalkan</option>
+              </select>
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" onClick={() => setGoalModalOpen(false)} disabled={submitting}>
+          <div className="flex justify-end gap-2.5 pt-2">
+            <Button type="button" variant="outline" onClick={() => setGoalModalOpen(false)}>
               Batal
             </Button>
             <Button type="submit" disabled={submitting}>
@@ -427,85 +545,75 @@ export function GoalsPage() {
       <Modal
         open={Boolean(contributeGoal)}
         onClose={() => setContributeGoal(null)}
-        title={`Setor ke "${contributeGoal?.name ?? ''}"`}
-        subtitle="Dana akan dipotong dari rekening sumber dan otomatis tercatat sebagai transaksi tabungan."
+        title={`Setor ke ${contributeGoal?.name ?? ''}`}
       >
-        {activeAccounts.length === 0 ? (
-          <div className="rounded-xl bg-warning-container p-4 text-sm text-on-warning-container">
-            Anda belum memiliki rekening aktif sebagai sumber dana.
+        <form onSubmit={handleContribute} className="space-y-4">
+          {contribError && (
+            <div className="rounded-xl border border-error/30 bg-error-container px-4 py-2.5 text-xs font-medium text-on-error-container">
+              {contribError}
+            </div>
+          )}
+
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-on-surface-variant">
+              Rekening Sumber
+            </label>
+            <select
+              required
+              value={sourceAccountId}
+              onChange={(e) => setSourceAccountId(e.target.value)}
+              className="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-4 text-sm text-on-surface focus:border-primary focus:outline-none"
+            >
+              <option value="">Pilih rekening sumber</option>
+              {activeAccounts.map((acc) => (
+                <option key={acc.id} value={acc.id}>
+                  {acc.name} ({formatRupiah(acc.balance, acc.currency)})
+                </option>
+              ))}
+            </select>
           </div>
-        ) : (
-          <form onSubmit={handleContribute} className="space-y-4">
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-on-surface-variant">
-                Rekening Sumber
-              </label>
-              <select
-                value={sourceAccountId}
-                onChange={(e) => setSourceAccountId(e.target.value)}
-                className="h-10 w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3 text-sm text-on-surface focus:border-primary focus:outline-none"
-              >
-                {activeAccounts.map((acc) => (
-                  <option key={acc.id} value={acc.id}>
-                    {acc.name} ({formatRupiah(acc.balance, acc.currency)})
-                  </option>
-                ))}
-              </select>
-            </div>
 
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-on-surface-variant">
-                Nominal Setoran (Rp)
-              </label>
-              <input
-                type="text"
-                inputMode="numeric"
-                required
-                value={contribAmount}
-                onChange={(e) => {
-                  const digits = e.target.value.replace(/\D/g, '');
-                  setContribAmount(digits ? Number(digits).toLocaleString('id-ID') : '');
-                }}
-                placeholder="Contoh: 1.000.000"
-                className="tabular-nums h-11 w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3.5 text-base font-semibold text-on-surface placeholder:font-normal placeholder:text-outline focus:border-primary focus:outline-none"
-              />
-            </div>
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-on-surface-variant">
+              Nominal Setoran (Rp)
+            </label>
+            <input
+              type="text"
+              inputMode="numeric"
+              required
+              value={contribAmount}
+              onChange={(e) => {
+                const raw = e.target.value.replace(/\D/g, '');
+                setContribAmount(raw ? Number(raw).toLocaleString('id-ID') : '');
+              }}
+              placeholder="1.000.000"
+              className="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-4 text-sm font-semibold tabular-nums text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
+            />
+          </div>
 
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-on-surface-variant">
-                Catatan (Opsional)
-              </label>
-              <input
-                type="text"
-                maxLength={300}
-                value={contribNote}
-                onChange={(e) => setContribNote(e.target.value)}
-                placeholder="Misal: Sisihan gaji bulan ini"
-                className="h-10 w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3.5 text-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
-              />
-            </div>
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-on-surface-variant">
+              Catatan (opsional)
+            </label>
+            <input
+              type="text"
+              value={contribNote}
+              onChange={(e) => setContribNote(e.target.value)}
+              placeholder="Contoh: Sisihan gaji bulan ini"
+              className="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-4 text-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
+            />
+          </div>
 
-            {contribError && (
-              <div className="rounded-xl bg-error-container px-3.5 py-2.5 text-xs font-medium text-on-error-container">
-                {contribError}
-              </div>
-            )}
-
-            <div className="flex justify-end gap-2 pt-2">
-              <Button
-                variant="outline"
-                onClick={() => setContributeGoal(null)}
-                disabled={contribSubmitting}
-              >
-                Batal
-              </Button>
-              <Button type="submit" disabled={contribSubmitting}>
-                {contribSubmitting ? 'Menyetor...' : 'Setor Sekarang'}
-              </Button>
-            </div>
-          </form>
-        )}
+          <div className="flex justify-end gap-2.5 pt-2">
+            <Button type="button" variant="outline" onClick={() => setContributeGoal(null)}>
+              Batal
+            </Button>
+            <Button type="submit" disabled={contribSubmitting}>
+              {contribSubmitting ? 'Memproses...' : 'Konfirmasi Setoran'}
+            </Button>
+          </div>
+        </form>
       </Modal>
-    </div>
+    </>
   );
 }

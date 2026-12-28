@@ -94,6 +94,9 @@ async function request<T>(
 }
 
 export const api = {
+  health() {
+    return request<{ status: string; timestamp: string }>('/health');
+  },
   auth: {
     register(body: { name: string; email: string; password: string }) {
       return request<AuthResponse>('/api/auth/register', {
@@ -107,6 +110,16 @@ export const api = {
         body: JSON.stringify(body),
       });
     },
+    getGoogleAuthUrl(redirectUri = `${window.location.origin}/`) {
+      const params = new URLSearchParams({ redirect_uri: redirectUri });
+      return `${BASE_URL}/api/auth/google?${params.toString()}`;
+    },
+    loginWithGoogleToken(idToken: string) {
+      return request<AuthResponse>('/api/auth/google/token', {
+        method: 'POST',
+        body: JSON.stringify({ idToken }),
+      });
+    },
     logout() {
       return request<undefined>('/api/auth/logout', { method: 'POST' });
     },
@@ -117,6 +130,9 @@ export const api = {
   accounts: {
     list() {
       return request<Account[]>('/api/accounts');
+    },
+    getById(id: string) {
+      return request<Account>(`/api/accounts/${id}`);
     },
     summary() {
       return request<AccountsSummary>('/api/accounts/summary');
@@ -182,6 +198,9 @@ export const api = {
   goals: {
     list() {
       return request<Goal[]>('/api/goals');
+    },
+    getById(id: string) {
+      return request<Goal>(`/api/goals/${id}`);
     },
     create(body: { name: string; targetAmount: number; linkedAccountId?: string; deadline?: string }) {
       return request<Goal>('/api/goals', {
