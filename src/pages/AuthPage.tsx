@@ -25,10 +25,10 @@ export function AuthPage() {
     try {
       if (mode === 'login') {
         await login(email.trim(), password);
-        showToast('Selamat datang kembali di KasTeduh', 'success');
+        showToast('Selamat datang kembali di Privault Money', 'success');
       } else {
         await register(name.trim(), email.trim(), password);
-        showToast('Akun KasTeduh berhasil dibuat', 'success');
+        showToast('Akun Privault Money berhasil dibuat', 'success');
       }
     } catch (err) {
       if (err instanceof ApiClientError) {
@@ -46,39 +46,41 @@ export function AuthPage() {
       {/* Left Calm Editorial Hero */}
       <div className="hidden flex-col justify-between bg-primary p-10 text-on-primary lg:col-span-5 lg:flex">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary-container text-on-secondary-container">
-            <span className="font-display text-xl">K</span>
-          </div>
+          <img
+            src="/logo.jpg"
+            alt="Privault Money"
+            className="h-10 w-10 rounded-xl object-cover shrink-0"
+          />
           <div>
-            <span className="font-display block text-2xl leading-none">KasTeduh</span>
+            <span className="font-display block text-2xl leading-none">Privault Money</span>
             <span className="text-xs text-on-primary/75">Personal Finance Workspace</span>
           </div>
         </div>
 
         <div className="space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full bg-primary-container px-3.5 py-1.5 text-xs font-medium text-on-primary-container">
-            <Leaf className="h-3.5 w-3.5 text-secondary-container" />
+            <Leaf className="h-3.5 w-3.5 text-on-primary-container" />
             <span>Tenang melihat angka, mantap mengambil keputusan</span>
           </div>
           <h1 className="font-display text-4xl leading-tight tracking-tight">
             Kelola arus kas, rekening, dan target tabungan tanpa rasa cemas.
           </h1>
           <p className="max-w-md text-sm leading-relaxed text-on-primary/80">
-            KasTeduh menyatukan catatan pemasukan, pengeluaran, transfer antar rekening, dan progres target tabungan Anda dalam satu ruang kerja yang jernih.
+            Privault Money menyatukan catatan pemasukan, pengeluaran, transfer antar rekening, dan progres target tabungan Anda dalam satu ruang kerja yang jernih.
           </p>
 
           <div className="grid grid-cols-2 gap-3 pt-2">
-            <div className="rounded-2xl bg-primary-container/90 p-4">
-              <TrendingUp className="mb-2 h-5 w-5 text-secondary-container" />
+            <div className="rounded-2xl bg-primary-container/90 p-4 text-on-primary-container">
+              <TrendingUp className="mb-2 h-5 w-5 text-on-primary-container" />
               <p className="text-sm font-semibold">Arus Kas Jernih</p>
-              <p className="mt-1 text-xs text-on-primary/75">
+              <p className="mt-1 text-xs text-on-primary-container/85">
                 Pantau rasio tabungan dan pergerakan saldo secara real-time.
               </p>
             </div>
-            <div className="rounded-2xl bg-primary-container/90 p-4">
-              <ShieldCheck className="mb-2 h-5 w-5 text-secondary-container" />
+            <div className="rounded-2xl bg-primary-container/90 p-4 text-on-primary-container">
+              <ShieldCheck className="mb-2 h-5 w-5 text-on-primary-container" />
               <p className="text-sm font-semibold">Target Terukur</p>
-              <p className="mt-1 text-xs text-on-primary/75">
+              <p className="mt-1 text-xs text-on-primary-container/85">
                 Sisihkan dana langsung dari rekening aktif ke target impian.
               </p>
             </div>
@@ -86,7 +88,7 @@ export function AuthPage() {
         </div>
 
         <p className="text-xs text-on-primary/60">
-          KasTeduh • Terintegrasi dengan Finance Manager API
+          Privault Money • Terintegrasi dengan Finance Manager API
         </p>
       </div>
 
@@ -94,15 +96,17 @@ export function AuthPage() {
       <div className="flex min-h-screen items-center justify-center p-6 lg:col-span-7">
         <div className="animate-surface-enter w-full max-w-md rounded-[20px] border border-outline-variant bg-surface-container-lowest p-7 sm:p-8">
           <div className="mb-6 flex items-center gap-2.5 lg:hidden">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-on-primary">
-              <span className="font-display text-lg">K</span>
-            </div>
-            <span className="font-display text-xl text-on-surface">KasTeduh</span>
+            <img
+              src="/logo.jpg"
+              alt="Privault Money"
+              className="h-9 w-9 rounded-xl object-cover shrink-0"
+            />
+            <span className="font-display text-xl text-on-surface">Privault Money</span>
           </div>
 
           <div className="mb-6">
             <h2 className="font-display text-2xl text-on-surface">
-              {mode === 'login' ? 'Masuk ke KasTeduh' : 'Buat Akun KasTeduh'}
+              {mode === 'login' ? 'Masuk ke Privault Money' : 'Buat Akun Privault Money'}
             </h2>
             <p className="mt-1 text-sm text-on-surface-variant">
               {mode === 'login'

@@ -456,7 +456,7 @@ export function DashboardPage() {
             Ringkasan Keuangan
           </h1>
           <p className="text-sm text-on-surface-variant mt-1">
-            Halo, {user?.name ?? 'Sahabat KasTeduh'}. Pantau arus kas bersih dan catat mutasi harian dalam satu tampilan.
+            Halo, {user?.name ?? 'Sahabat Privault Money'}. Pantau arus kas bersih dan catat mutasi harian dalam satu tampilan.
           </p>
         </div>
 

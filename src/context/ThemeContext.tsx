@@ -15,7 +15,7 @@ interface ThemeContextValue {
   toggleTheme: () => void;
 }
 
-const THEME_KEY = 'kasteduh_theme';
+const THEME_KEY = 'privault_money_theme';
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
