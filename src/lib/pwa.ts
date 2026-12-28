@@ -5,58 +5,75 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-export function registerServiceWorker(): void {
-  if (!('serviceWorker' in navigator)) return;
-  if (import.meta.env.DEV) return;
+let deferredPrompt: BeforeInstallPromptEvent | null = null;
+let isAppInstalled =
+  typeof window !== 'undefined' &&
+  (window.matchMedia?.('(display-mode: standalone)').matches ||
+    (window.navigator as { standalone?: boolean }).standalone === true);
 
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
-      // Ignore registration failure on unsupported/restricted origins
-    });
+const listeners = new Set<() => void>();
+
+function notifyListeners() {
+  listeners.forEach((cb) => cb());
+}
+
+let initialized = false;
+
+export function initPwa(): void {
+  if (typeof window === 'undefined' || initialized) return;
+  initialized = true;
+
+  window.addEventListener('beforeinstallprompt', (e: Event) => {
+    e.preventDefault();
+    deferredPrompt = e as BeforeInstallPromptEvent;
+    notifyListeners();
   });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    isAppInstalled = true;
+    notifyListeners();
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {
+        // Ignore registration failure on unsupported/restricted origins
+      });
+    });
+  }
 }
 
 export function usePwaInstall() {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstalled, setIsInstalled] = useState(() =>
-    typeof window !== 'undefined' &&
-    (window.matchMedia?.('(display-mode: standalone)').matches ||
-      (window.navigator as { standalone?: boolean }).standalone === true),
-  );
+  const [, setTick] = useState(0);
 
   useEffect(() => {
-    const onBeforeInstallPrompt = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-    };
-
-    const onAppInstalled = () => {
-      setDeferredPrompt(null);
-      setIsInstalled(true);
-    };
-
-    window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
-    window.addEventListener('appinstalled', onAppInstalled);
-
+    initPwa();
+    const update = () => setTick((t) => t + 1);
+    listeners.add(update);
     return () => {
-      window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
-      window.removeEventListener('appinstalled', onAppInstalled);
+      listeners.delete(update);
     };
   }, []);
 
   const promptInstall = useCallback(async () => {
     if (!deferredPrompt) return false;
-    await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
+    const currentPrompt = deferredPrompt;
+    deferredPrompt = null;
+    notifyListeners();
+
+    await currentPrompt.prompt();
+    const { outcome } = await currentPrompt.userChoice;
     if (outcome === 'accepted') {
-      setDeferredPrompt(null);
+      isAppInstalled = true;
+      notifyListeners();
     }
     return outcome === 'accepted';
-  }, [deferredPrompt]);
+  }, []);
 
   return {
-    canInstall: Boolean(deferredPrompt) && !isInstalled,
-    isInstalled,
+    canInstall: Boolean(deferredPrompt) && !isAppInstalled,
+    isInstalled: isAppInstalled,
     promptInstall,
   };
 }
