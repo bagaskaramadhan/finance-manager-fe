@@ -398,8 +398,8 @@ export function TransactionsPage() {
               ref={inlineAmountRef}
               id="inline-amount"
               type="number"
-              min={1000}
-              step={1000}
+              min={1}
+              step={1}
               value={inlineAmount}
               onChange={(e) => setInlineAmount(e.target.value)}
               className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-2.5 py-2 text-sm tabular-nums text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
