@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
+  Download,
   LayoutDashboard,
   LogOut,
   Moon,
@@ -22,12 +23,13 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { usePwaInstall } from '../../lib/pwa';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Ringkasan', icon: LayoutDashboard, end: true },
-  { to: '/transactions', label: 'Transaksi', icon: ReceiptText, end: false },
-  { to: '/accounts', label: 'Rekening', icon: Wallet, end: false },
-  { to: '/goals', label: 'Target Tabungan', icon: PiggyBank, end: false },
+  { to: '/', label: 'Ringkasan', shortLabel: 'Ringkasan', icon: LayoutDashboard, end: true },
+  { to: '/transactions', label: 'Transaksi', shortLabel: 'Transaksi', icon: ReceiptText, end: false },
+  { to: '/accounts', label: 'Rekening', shortLabel: 'Rekening', icon: Wallet, end: false },
+  { to: '/goals', label: 'Target Tabungan', shortLabel: 'Target', icon: PiggyBank, end: false },
 ];
 
 interface AppShellContextValue {
@@ -49,6 +51,7 @@ export function useAppShell() {
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { canInstall, promptInstall } = usePwaInstall();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -93,11 +96,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     <AppShellContext.Provider value={contextValue}>
       <div className="min-h-screen flex flex-col bg-surface text-on-surface antialiased">
         {/* Top Dual-Row Sticky Header */}
-        <header className="sticky top-0 z-30 bg-surface-container-lowest border-b border-outline-variant">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-8">
+        <header className="sticky top-0 z-30 bg-surface-container-lowest/95 backdrop-blur-sm border-b border-outline-variant">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
             {/* Row 1: Utility Bar */}
-            <div className="py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-              <NavLink to="/" className="flex items-center gap-2.5">
+            <div className="py-3 sm:py-3.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+              <NavLink to="/" className="flex items-center gap-2.5 shrink-0">
                 <div
                   className="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center font-display text-lg font-bold leading-none"
                   aria-hidden="true"
@@ -105,31 +108,45 @@ export function AppShell({ children }: { children: ReactNode }) {
                   K
                 </div>
                 <div>
-                  <span className="font-display text-lg font-semibold text-on-surface block leading-tight">
+                  <span className="font-display text-base sm:text-lg font-semibold text-on-surface block leading-tight">
                     KasTeduh
                   </span>
-                  <span className="text-xs text-on-surface-variant block">
+                  <span className="text-[11px] sm:text-xs text-on-surface-variant block">
                     Keuangan Pribadi
                   </span>
                 </div>
               </NavLink>
 
-              <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-                <label className="relative flex items-center w-44 sm:w-64">
-                  <span className="sr-only">{searchPlaceholder}</span>
-                  <Search
-                    className="h-4 w-4 absolute left-3 text-on-surface-variant pointer-events-none"
-                    aria-hidden="true"
-                  />
-                  <input
-                    id="global-search"
-                    type="search"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder={searchPlaceholder}
-                    className="w-full rounded-lg border border-outline-variant bg-surface-container-low pl-9 pr-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  />
-                </label>
+              {/* Searchbar: full-width second row on mobile, inline on sm+ */}
+              <label className="relative flex items-center order-last w-full sm:order-none sm:w-52 md:w-64 lg:ml-auto">
+                <span className="sr-only">{searchPlaceholder}</span>
+                <Search
+                  className="h-4 w-4 absolute left-3 text-on-surface-variant pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  id="global-search"
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={searchPlaceholder}
+                  className="w-full rounded-lg border border-outline-variant bg-surface-container-low pl-9 pr-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                />
+              </label>
+
+              <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                {canInstall && (
+                  <button
+                    type="button"
+                    onClick={() => void promptInstall()}
+                    title="Install aplikasi KasTeduh"
+                    aria-label="Install aplikasi KasTeduh"
+                    className="transition-state inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg border border-primary/40 bg-primary-container/20 text-primary text-xs font-semibold hover:bg-primary-container/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="hidden md:inline">Install</span>
+                  </button>
+                )}
 
                 <button
                   id="theme-toggle"
@@ -146,6 +163,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                   )}
                 </button>
 
+                <button
+                  type="button"
+                  onClick={logout}
+                  title="Keluar"
+                  aria-label="Keluar dari akun"
+                  className="md:hidden transition-state inline-flex items-center justify-center w-9 h-9 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-error-container hover:text-on-error-container"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                </button>
+
                 <div className="hidden md:flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-low">
                   <span
                     className="w-6 h-6 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center text-xs font-semibold"
@@ -153,7 +180,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   >
                     {initials}
                   </span>
-                  <span className="text-[13px] font-medium text-on-surface max-w-[130px] truncate">
+                  <span className="text-[13px] font-medium text-on-surface max-w-[120px] truncate">
                     {user?.name ?? 'Pengguna'}
                   </span>
                   <button
@@ -170,18 +197,19 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={handlePrimaryAction}
-                  className="transition-state inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0"
+                  className="transition-state inline-flex items-center justify-center gap-1.5 h-9 px-3 sm:px-4 rounded-lg bg-primary text-on-primary text-xs sm:text-sm font-semibold hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>Catat Transaksi</span>
+                  <span className="hidden xs:inline sm:inline">Catat</span>
+                  <span className="hidden sm:inline">Transaksi</span>
                 </button>
               </div>
             </div>
 
-            {/* Row 2: Tab Subnav */}
+            {/* Row 2: Tab Subnav (Tablet & Desktop) */}
             <nav
               aria-label="Navigasi utama"
-              className="flex items-center gap-5 sm:gap-6 border-t border-outline-variant overflow-x-auto no-scrollbar"
+              className="hidden sm:flex items-center gap-6 border-t border-outline-variant overflow-x-auto no-scrollbar"
             >
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
@@ -203,23 +231,43 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </NavLink>
                 );
               })}
-
-              <button
-                type="button"
-                onClick={logout}
-                className="md:hidden ml-auto inline-flex items-center gap-1 py-2.5 text-xs font-medium text-on-surface-variant hover:text-error whitespace-nowrap"
-              >
-                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Keluar</span>
-              </button>
             </nav>
           </div>
         </header>
 
         {/* Main Split Canvas */}
-        <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-8 py-6 sm:py-8">
+        <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-24 sm:py-8">
           {children}
         </main>
+
+        {/* Mobile Bottom Navigation Bar */}
+        <nav
+          aria-label="Navigasi bawah"
+          className="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t border-outline-variant bg-surface-container-lowest/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
+        >
+          <div className="grid grid-cols-4 h-16">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    `transition-state flex flex-col items-center justify-center gap-1 text-[11px] ${
+                      isActive
+                        ? 'text-primary font-semibold'
+                        : 'text-on-surface-variant font-medium'
+                    }`
+                  }
+                >
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  <span>{item.shortLabel}</span>
+                </NavLink>
+              );
+            })}
+          </div>
+        </nav>
       </div>
     </AppShellContext.Provider>
   );

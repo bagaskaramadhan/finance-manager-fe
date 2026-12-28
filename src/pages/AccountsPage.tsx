@@ -199,14 +199,14 @@ export function AccountsPage() {
 
   return (
     <>
-      <div className="animate-surface-enter grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="animate-surface-enter grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         {/* Left Sticky Summary Rail */}
-        <aside className="lg:col-span-4 lg:sticky lg:top-32 flex flex-col gap-6">
-          <section className="rounded-2xl bg-primary-container text-on-primary-container p-6 border border-primary">
+        <aside className="lg:col-span-4 lg:sticky lg:top-32 flex flex-col gap-5 sm:gap-6">
+          <section className="rounded-2xl bg-primary-container text-on-primary-container p-5 sm:p-6 border border-primary">
             <span className="text-xs font-semibold uppercase tracking-wider text-on-primary-container/90 block mb-1">
               Total Saldo Aktif
             </span>
-            <p className="font-display text-[32px] sm:text-[38px] leading-tight font-bold tabular-nums text-on-primary-container mb-1">
+            <p className="font-display text-[28px] sm:text-[34px] lg:text-[38px] leading-tight font-bold tabular-nums text-on-primary-container mb-1 break-words">
               {formatRupiah(totalBalance)}
             </p>
             <p className="text-xs text-on-primary-container/80">
@@ -214,7 +214,7 @@ export function AccountsPage() {
             </p>
           </section>
 
-          <section className="rounded-xl bg-surface-container-lowest border border-outline-variant p-6 flex flex-col gap-4">
+          <section className="rounded-xl bg-surface-container-lowest border border-outline-variant p-5 sm:p-6 flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-on-surface">Alokasi Aset</h2>
               <span className="font-mono-code text-xs tabular-nums text-primary">
@@ -259,7 +259,7 @@ export function AccountsPage() {
         {/* Right Account Grid Column */}
         <div className="lg:col-span-8 flex flex-col gap-6">
           <div className="border-b border-outline-variant pb-4">
-            <h1 className="font-display text-[28px] leading-[34px] font-bold tracking-tight text-on-surface">
+            <h1 className="font-display text-2xl sm:text-[28px] leading-tight font-bold tracking-tight text-on-surface">
               Rekening & Dompet
             </h1>
             <p className="text-sm text-on-surface-variant mt-1">
@@ -273,7 +273,7 @@ export function AccountsPage() {
               return (
                 <article
                   key={acc.id}
-                  className={`h-full rounded-xl bg-surface-container-lowest border border-outline-variant p-6 flex flex-col justify-between gap-4 ${
+                  className={`h-full rounded-xl bg-surface-container-lowest border border-outline-variant p-5 sm:p-6 flex flex-col justify-between gap-4 ${
                     acc.isActive ? '' : 'opacity-65'
                   }`}
                 >

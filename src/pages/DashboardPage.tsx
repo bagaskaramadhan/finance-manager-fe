@@ -231,11 +231,11 @@ export function DashboardPage() {
   const primaryAccount = activeAccounts[0] ?? accounts[0];
 
   return (
-    <div className="animate-surface-enter grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <div className="animate-surface-enter grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
       {/* Left Sticky Summary & Quick-Log Rail */}
-      <aside className="lg:col-span-4 lg:sticky lg:top-32 flex flex-col gap-6">
+      <aside className="lg:col-span-4 lg:sticky lg:top-32 flex flex-col gap-5 sm:gap-6">
         {/* Editorial Balance Card */}
-        <section className="rounded-2xl bg-primary-container text-on-primary-container p-6 border border-primary">
+        <section className="rounded-2xl bg-primary-container text-on-primary-container p-5 sm:p-6 border border-primary">
           <div className="flex items-center justify-between gap-2 mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-on-primary-container/90">
               Total Saldo Aktif
@@ -247,7 +247,7 @@ export function DashboardPage() {
 
           <p
             id="hero-balance"
-            className="font-display text-[32px] sm:text-[38px] leading-tight font-bold tabular-nums text-on-primary-container mb-1"
+            className="font-display text-[28px] sm:text-[34px] lg:text-[38px] leading-tight font-bold tabular-nums text-on-primary-container mb-1 break-words"
           >
             {formatRupiah(totalBalance)}
           </p>
@@ -282,7 +282,7 @@ export function DashboardPage() {
         {/* Catat Cepat (Quick Log) Paper Panel */}
         <section
           id="quick-log-panel"
-          className="rounded-xl bg-surface-container-lowest border border-outline-variant p-6"
+          className="rounded-xl bg-surface-container-lowest border border-outline-variant p-5 sm:p-6"
         >
           <div className="flex items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-1.5">
@@ -341,8 +341,8 @@ export function DashboardPage() {
                   ref={quickAmountRef}
                   id="quick-amount"
                   type="number"
-                  min={1000}
-                  step={1000}
+                  min={1}
+                  step={1}
                   value={quickAmount}
                   onChange={(e) => setQuickAmount(e.target.value)}
                   className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-2 text-[15px] font-semibold tabular-nums text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -376,7 +376,7 @@ export function DashboardPage() {
                 />
               </label>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-2">
                 <label className="flex flex-col gap-1">
                   <span className="text-[13px] font-medium text-on-surface-variant">
                     Kategori
@@ -449,10 +449,10 @@ export function DashboardPage() {
       </aside>
 
       {/* Right Scrolling Ledger & Analytics Column */}
-      <div className="lg:col-span-8 flex flex-col gap-8">
+      <div className="lg:col-span-8 flex flex-col gap-6 sm:gap-8">
         {/* Page Title & Subtitle */}
         <div className="border-b border-outline-variant pb-4">
-          <h1 className="font-display text-[28px] leading-[34px] font-bold tracking-tight text-on-surface">
+          <h1 className="font-display text-2xl sm:text-[28px] leading-tight font-bold tracking-tight text-on-surface">
             Ringkasan Keuangan
           </h1>
           <p className="text-sm text-on-surface-variant mt-1">
@@ -461,7 +461,7 @@ export function DashboardPage() {
         </div>
 
         {/* Arus Kas 6 Bulan */}
-        <section className="rounded-xl bg-surface-container-lowest border border-outline-variant p-6">
+        <section className="rounded-xl bg-surface-container-lowest border border-outline-variant p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div>
               <h2 className="text-lg font-semibold text-on-surface">Arus Kas 6 Bulan</h2>
@@ -478,7 +478,7 @@ export function DashboardPage() {
         </section>
 
         {/* Target Tabungan Ringkas */}
-        <section className="rounded-xl bg-surface-container-lowest border border-outline-variant p-6">
+        <section className="rounded-xl bg-surface-container-lowest border border-outline-variant p-4 sm:p-6">
           <div className="flex items-center justify-between gap-4 mb-4">
             <div>
               <h2 className="text-lg font-semibold text-on-surface">Target Tabungan</h2>
@@ -565,81 +565,117 @@ export function DashboardPage() {
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead className="bg-surface-container-low border-b border-outline-variant">
-                    <tr>
-                      <th
-                        scope="col"
-                        className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-on-surface-variant"
-                      >
-                        Transaksi
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-on-surface-variant"
-                      >
-                        Kategori
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-on-surface-variant"
-                      >
-                        Rekening
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-on-surface-variant text-right"
-                      >
-                        Nominal
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-outline-variant">
-                    {filteredRecentTx.map((tx) => {
-                      const accName = accountMap.get(tx.accountId)?.name ?? 'Rekening';
-                      const destName = tx.destinationAccountId
-                        ? accountMap.get(tx.destinationAccountId)?.name
-                        : null;
-                      return (
-                        <tr
-                          key={tx.id}
-                          className="transition-state hover:bg-surface-container-low"
+              <>
+                {/* Mobile Card List */}
+                <div className="divide-y divide-outline-variant md:hidden">
+                  {filteredRecentTx.map((tx) => {
+                    const accName = accountMap.get(tx.accountId)?.name ?? 'Rekening';
+                    const destName = tx.destinationAccountId
+                      ? accountMap.get(tx.destinationAccountId)?.name
+                      : null;
+                    return (
+                      <div key={tx.id} className="p-4 flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-on-surface truncate">
+                            {tx.description || tx.category}
+                          </p>
+                          <p className="text-xs text-on-surface-variant mt-0.5 truncate">
+                            {tx.category} · {destName ? `${accName} → ${destName}` : accName}
+                          </p>
+                          <span className="font-mono-code text-[11px] text-on-surface-variant">
+                            {formatDateId(tx.occurredAt)}
+                          </span>
+                        </div>
+                        <span
+                          className={`text-sm font-semibold tabular-nums shrink-0 ${getTxAmountColor(
+                            tx.type,
+                          )}`}
                         >
-                          <td className="px-4 py-3.5">
-                            <span className="text-[15px] font-semibold text-on-surface block">
-                              {tx.description || tx.category}
-                            </span>
-                            <span className="font-mono-code text-xs text-on-surface-variant">
-                              {formatDateId(tx.occurredAt)}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <span className="text-sm text-on-surface-variant">
-                              {tx.category}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <span className="text-sm text-on-surface-variant">
-                              {destName ? `${accName} → ${destName}` : accName}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3.5 text-right">
-                            <span
-                              className={`text-[15px] font-semibold tabular-nums ${getTxAmountColor(
-                                tx.type,
-                              )}`}
-                            >
-                              {getTxPrefix(tx.type)}
-                              {formatRupiah(tx.amount)}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                          {getTxPrefix(tx.type)}
+                          {formatRupiah(tx.amount)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead className="bg-surface-container-low border-b border-outline-variant">
+                      <tr>
+                        <th
+                          scope="col"
+                          className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-on-surface-variant"
+                        >
+                          Transaksi
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-on-surface-variant"
+                        >
+                          Kategori
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-on-surface-variant"
+                        >
+                          Rekening
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-on-surface-variant text-right"
+                        >
+                          Nominal
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-outline-variant">
+                      {filteredRecentTx.map((tx) => {
+                        const accName = accountMap.get(tx.accountId)?.name ?? 'Rekening';
+                        const destName = tx.destinationAccountId
+                          ? accountMap.get(tx.destinationAccountId)?.name
+                          : null;
+                        return (
+                          <tr
+                            key={tx.id}
+                            className="transition-state hover:bg-surface-container-low"
+                          >
+                            <td className="px-4 py-3.5">
+                              <span className="text-[15px] font-semibold text-on-surface block">
+                                {tx.description || tx.category}
+                              </span>
+                              <span className="font-mono-code text-xs text-on-surface-variant">
+                                {formatDateId(tx.occurredAt)}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3.5">
+                              <span className="text-sm text-on-surface-variant">
+                                {tx.category}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3.5">
+                              <span className="text-sm text-on-surface-variant">
+                                {destName ? `${accName} → ${destName}` : accName}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3.5 text-right">
+                              <span
+                                className={`text-[15px] font-semibold tabular-nums ${getTxAmountColor(
+                                  tx.type,
+                                )}`}
+                              >
+                                {getTxPrefix(tx.type)}
+                                {formatRupiah(tx.amount)}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         </section>
