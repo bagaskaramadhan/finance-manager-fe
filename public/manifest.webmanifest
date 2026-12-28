@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "KasTeduh — Manajemen Keuangan Pribadi",
   "short_name": "KasTeduh",
   "description": "Kelola arus kas, rekening, dan target tabungan pribadi dengan tenang.",
@@ -9,6 +10,8 @@
   "background_color": "#111415",
   "theme_color": "#1A146B",
   "lang": "id",
+  "dir": "ltr",
+  "prefer_related_applications": false,
   "categories": ["finance", "productivity"],
   "icons": [
     {
@@ -21,13 +24,42 @@
       "src": "/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/icons/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Catat Cepat",
+      "short_name": "Catat",
+      "description": "Catat pemasukan atau pengeluaran baru",
+      "url": "/#quick-log-panel",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Riwayat Transaksi",
+      "short_name": "Transaksi",
+      "description": "Lihat seluruh mutasi dan buku kas",
+      "url": "/transactions",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Target Tabungan",
+      "short_name": "Target",
+      "description": "Pantau progres dan setor target tabungan",
+      "url": "/goals",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }
