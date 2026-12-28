@@ -251,14 +251,14 @@ export function GoalsPage() {
 
   return (
     <>
-      <div className="animate-surface-enter grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="animate-surface-enter grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         {/* Left Sticky Goals Summary Rail */}
-        <aside className="lg:col-span-4 lg:sticky lg:top-32 flex flex-col gap-6">
-          <section className="rounded-2xl bg-primary-container text-on-primary-container p-6 border border-primary">
+        <aside className="lg:col-span-4 lg:sticky lg:top-32 flex flex-col gap-5 sm:gap-6">
+          <section className="rounded-2xl bg-primary-container text-on-primary-container p-5 sm:p-6 border border-primary">
             <span className="text-xs font-semibold uppercase tracking-wider text-on-primary-container/90 block mb-1">
               Total Dana Terkumpul
             </span>
-            <p className="font-display text-[32px] sm:text-[38px] leading-tight font-bold tabular-nums text-on-primary-container mb-1">
+            <p className="font-display text-[28px] sm:text-[34px] lg:text-[38px] leading-tight font-bold tabular-nums text-on-primary-container mb-1 break-words">
               {formatRupiah(summaryStats.totalSaved)}
             </p>
             <p className="text-xs text-on-primary-container/80 mb-6">
@@ -281,7 +281,7 @@ export function GoalsPage() {
             </div>
           </section>
 
-          <section className="rounded-xl bg-surface-container-lowest border border-outline-variant p-6 flex flex-col gap-3">
+          <section className="rounded-xl bg-surface-container-lowest border border-outline-variant p-5 sm:p-6 flex flex-col gap-3">
             <h2 className="text-lg font-semibold text-on-surface">Setoran Cepat</h2>
             <p className="text-xs text-on-surface-variant leading-relaxed">
               Gunakan tombol +500rb atau +1jt pada setiap target untuk mencatat setoran tabungan secara instan.
@@ -300,7 +300,7 @@ export function GoalsPage() {
         {/* Right Savings Goals Column */}
         <div className="lg:col-span-8 flex flex-col gap-6">
           <div className="border-b border-outline-variant pb-4">
-            <h1 className="font-display text-[28px] leading-[34px] font-bold tracking-tight text-on-surface">
+            <h1 className="font-display text-2xl sm:text-[28px] leading-tight font-bold tracking-tight text-on-surface">
               Target Tabungan
             </h1>
             <p className="text-sm text-on-surface-variant mt-1">
@@ -332,7 +332,7 @@ export function GoalsPage() {
                 return (
                   <article
                     key={goal.id}
-                    className="rounded-xl bg-surface-container-lowest border border-outline-variant p-6 flex flex-col gap-4"
+                    className="rounded-xl bg-surface-container-lowest border border-outline-variant p-5 sm:p-6 flex flex-col gap-4"
                   >
                     <header className="flex items-start justify-between gap-4">
                       <div>

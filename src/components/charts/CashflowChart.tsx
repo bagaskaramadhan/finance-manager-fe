@@ -77,11 +77,17 @@ export function CashflowChart({ transactions }: { transactions: Transaction[] })
           </p>
         </div>
       ) : (
-        <div className="grid h-44 grid-cols-6 items-end gap-4 border-b border-outline-variant pb-2 pt-4">
-          {buckets.map((b) => {
+        <div className="grid h-44 grid-cols-6 items-end gap-2 sm:gap-4 border-b border-outline-variant pb-2 pt-4">
+          {buckets.map((b, idx) => {
             const incHeight = Math.max(b.income > 0 ? 8 : 0, Math.round((b.income / maxVal) * 100));
             const expHeight = Math.max(b.expense > 0 ? 8 : 0, Math.round((b.expense / maxVal) * 100));
             const isHovered = hoveredKey === b.key;
+            const tooltipAlign =
+              idx === 0
+                ? 'left-0'
+                : idx === buckets.length - 1
+                  ? 'right-0'
+                  : 'left-1/2 -translate-x-1/2';
 
             return (
               <div
@@ -89,9 +95,12 @@ export function CashflowChart({ transactions }: { transactions: Transaction[] })
                 className="relative flex h-full flex-col items-center justify-end gap-1.5"
                 onMouseEnter={() => setHoveredKey(b.key)}
                 onMouseLeave={() => setHoveredKey(null)}
+                onClick={() => setHoveredKey((prev) => (prev === b.key ? null : b.key))}
               >
                 {isHovered && (
-                  <div className="animate-surface-enter shadow-popover pointer-events-none absolute -top-2 z-20 w-44 -translate-y-full rounded-lg border border-outline-variant bg-surface-container-lowest p-2.5 text-[11px]">
+                  <div
+                    className={`animate-surface-enter shadow-popover pointer-events-none absolute -top-2 z-20 w-36 sm:w-44 -translate-y-full rounded-lg border border-outline-variant bg-surface-container-lowest p-2.5 text-[11px] ${tooltipAlign}`}
+                  >
                     <p className="mb-1 font-semibold text-on-surface">{b.label}</p>
                     <div className="flex items-center justify-between gap-2 text-on-surface-variant">
                       <span>Masuk</span>
@@ -108,14 +117,14 @@ export function CashflowChart({ transactions }: { transactions: Transaction[] })
                   </div>
                 )}
 
-                <div className="flex h-32 w-full items-end justify-center gap-1.5 rounded-lg px-1 transition-state hover:bg-surface-container-low/60">
+                <div className="flex h-32 w-full items-end justify-center gap-1 sm:gap-1.5 rounded-lg px-0.5 sm:px-1 transition-state hover:bg-surface-container-low/60 cursor-pointer">
                   <div
-                    className="w-4 rounded-t-sm bg-secondary transition-all duration-300"
+                    className="w-2.5 sm:w-4 rounded-t-sm bg-secondary transition-all duration-300"
                     style={{ height: `${incHeight}%` }}
                     title={`${b.label} Masuk: ${formatCompactRupiah(b.income)}`}
                   />
                   <div
-                    className="w-4 rounded-t-sm bg-expense transition-all duration-300"
+                    className="w-2.5 sm:w-4 rounded-t-sm bg-expense transition-all duration-300"
                     style={{ height: `${expHeight}%` }}
                     title={`${b.label} Keluar: ${formatCompactRupiah(b.expense)}`}
                   />
